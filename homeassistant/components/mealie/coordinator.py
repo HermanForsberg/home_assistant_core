@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import override
 
-from aiomatpriskollen import Matpriskollen, MatpriskollenError, Offer, Store
+from aiomatpriskollen import Matpriskollen, MatpriskollenError
 from aiomealie import (
     MealieAuthenticationError,
     MealieClient,
@@ -25,6 +25,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, LOGGER
+from .promotions import StorePromotions
 
 WEEK = timedelta(days=7)
 PROMOTIONS_UPDATE_INTERVAL = timedelta(days=1)
@@ -154,14 +155,6 @@ class MealieStatisticsCoordinator(MealieDataUpdateCoordinator[Statistics]):
         self,
     ) -> Statistics:
         return await self.client.get_statistics()
-
-
-@dataclass
-class StorePromotions:
-    """Promotions offered by a single store."""
-
-    store: Store
-    offers: list[Offer]
 
 
 class MealiePromotionsCoordinator(DataUpdateCoordinator[list[StorePromotions] | None]):

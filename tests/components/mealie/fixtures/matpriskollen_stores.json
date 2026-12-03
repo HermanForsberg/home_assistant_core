@@ -1,0 +1,22 @@
+[
+  {
+    "id": 1,
+    "name": "ICA Nära Testgatan",
+    "key": "ica-nara-testgatan",
+    "chainName": "ICA",
+    "offerCount": 3,
+    "lat": 59.334,
+    "lon": 18.063,
+    "dist": "0.4"
+  },
+  {
+    "id": 2,
+    "name": "Willys Testplan",
+    "key": "willys-testplan",
+    "chainName": "Willys",
+    "offerCount": 3,
+    "lat": 59.332,
+    "lon": 18.031,
+    "dist": "1.3"
+  }
+]

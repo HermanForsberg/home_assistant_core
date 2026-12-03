@@ -131,6 +131,26 @@ async def test_promotions_recommend_recipes(
     ]
 
 
+@pytest.mark.usefixtures("mock_promotions_client")
+async def test_promotions_no_discounted_ingredients(
+    hass: HomeAssistant,
+    mock_matpriskollen: AsyncMock,
+    promotions_config_entry: MockConfigEntry,
+) -> None:
+    """Test no recipes are recommended when no ingredients are discounted."""
+    mock_matpriskollen.get_deals_from_store.return_value = [
+        offer
+        for offer in mock_matpriskollen.get_deals_from_store.return_value
+        if offer.product_name == "Diskmedel"
+    ]
+
+    coordinator = await _setup_promotions(hass, promotions_config_entry)
+
+    assert coordinator.last_update_success
+    assert coordinator.data is not None
+    assert coordinator.data.recommendations == []
+
+
 @pytest.mark.usefixtures("mock_matpriskollen", "mock_mealie_client")
 async def test_promotions_disabled_without_postal_code(
     hass: HomeAssistant, mock_config_entry: MockConfigEntry

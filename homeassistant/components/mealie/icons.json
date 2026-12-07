@@ -7,6 +7,9 @@
       "recipes": {
         "default": "mdi:food"
       },
+      "recommended_recipe": {
+        "default": "mdi:sale"
+      },
       "tags": {
         "default": "mdi:tag-multiple"
       },

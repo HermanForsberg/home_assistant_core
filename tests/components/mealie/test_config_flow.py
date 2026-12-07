@@ -1,7 +1,8 @@
 """Tests for the Mealie config flow."""
 
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 
+from aiomatpriskollen import MatpriskollenError
 from aiomealie import About, MealieAuthenticationError, MealieConnectionError
 import pytest
 
@@ -486,9 +487,9 @@ async def test_hassio_connection_error(
     assert result["type"] is FlowResultType.CREATE_ENTRY
 
 
+@pytest.mark.usefixtures("mock_mealie_client")
 async def test_options_flow_empty_postal_code(
     hass: HomeAssistant,
-    mock_mealie_client: AsyncMock,
     mock_config_entry: MockConfigEntry,
 ) -> None:
     """Test an empty postal code is accepted and disables promotions."""
@@ -505,17 +506,55 @@ async def test_options_flow_empty_postal_code(
     assert result["data"] == {}
 
 
-async def test_options_flow_invalid_postal_code(
+@pytest.mark.parametrize(
+    ("postal_code", "lookup_result", "errors"),
+    [
+        pytest.param(
+            "abc", [], {CONF_POSTAL_CODE: "invalid_postal_code"}, id="invalid-format"
+        ),
+        pytest.param(
+            "12345", MatpriskollenError(), {"base": "cannot_connect"}, id="connection"
+        ),
+        pytest.param("12345", RuntimeError(), {"base": "unknown"}, id="unexpected"),
+        pytest.param(
+            "12345", [], {CONF_POSTAL_CODE: "location_not_found"}, id="no-stores"
+        ),
+    ],
+)
+@pytest.mark.usefixtures("mock_setup_entry")
+async def test_options_flow_error_recovery(
     hass: HomeAssistant,
-    mock_mealie_client: AsyncMock,
     mock_config_entry: MockConfigEntry,
+    mock_matpriskollen: AsyncMock,
+    postal_code: str,
+    lookup_result: list[object] | Exception,
+    errors: dict[str, str],
 ) -> None:
-    """Test a malformed postal code shows an error."""
-    await setup_integration(hass, mock_config_entry)
+    """Test that a postal code error can be corrected and the options saved."""
+    mock_config_entry.add_to_hass(hass)
+    lookup = mock_matpriskollen.get_stores_from_postal_code
+    lookup.side_effect = [lookup_result]
 
     result = await hass.config_entries.options.async_init(mock_config_entry.entry_id)
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], user_input={CONF_POSTAL_CODE: "abc"}
-    )
     assert result["type"] is FlowResultType.FORM
-    assert result["errors"] == {CONF_POSTAL_CODE: "invalid_postal_code"}
+    assert result["step_id"] == "init"
+
+    with patch(
+        "homeassistant.components.mealie.config_flow.Matpriskollen",
+        return_value=mock_matpriskollen,
+    ):
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], user_input={CONF_POSTAL_CODE: postal_code}
+        )
+        assert result["type"] is FlowResultType.FORM
+        assert result["errors"] == errors
+
+        lookup.reset_mock(side_effect=True)
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], user_input={CONF_POSTAL_CODE: "123 45"}
+        )
+
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"] == {CONF_POSTAL_CODE: "12345"}
+    assert mock_config_entry.options == {CONF_POSTAL_CODE: "12345"}
+    lookup.assert_awaited_once_with("12345")

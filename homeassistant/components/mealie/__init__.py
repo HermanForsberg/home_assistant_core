@@ -97,7 +97,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: MealieConfigEntry) -> bo
     postal_code = entry.options.get(CONF_POSTAL_CODE)
     if postal_code:
         promotions_coordinator = MealiePromotionsCoordinator(
-            hass, entry, Matpriskollen(async_get_clientsession(hass)), postal_code
+            hass,
+            entry,
+            Matpriskollen(async_get_clientsession(hass)),
+            client,
+            postal_code,
         )
 
         entry.async_create_background_task(

@@ -1,0 +1,52 @@
+{
+  "offers": [
+    {
+      "id": 101,
+      "description": "Marabou, 200 g",
+      "price": "25,00/frp",
+      "comprice": "125,00/kg",
+      "volume": "200 g",
+      "regular": "32,95/frp",
+      "requiresMembershipCard": false,
+      "product": {
+        "name": "Choklad mörk",
+        "brand": "Marabou",
+        "categories": [{ "name": "Godis" }]
+      },
+      "validFrom": 1764460800,
+      "validTo": 4102444800
+    },
+    {
+      "id": 102,
+      "description": "Svenskt Smör från Arla, 500 g",
+      "price": "2 för 89,00",
+      "comprice": "89,00/kg",
+      "volume": "500 g",
+      "regular": "",
+      "requiresMembershipCard": true,
+      "product": {
+        "name": "Smör, normalsaltat",
+        "brand": "Arla",
+        "categories": [{ "name": "Mejeri" }]
+      },
+      "validFrom": 1764460800,
+      "validTo": 4102444800
+    },
+    {
+      "id": 103,
+      "description": "Yes, 650 ml",
+      "price": "22,00/frp",
+      "comprice": "33,85/l",
+      "volume": "650 ml",
+      "regular": "",
+      "requiresMembershipCard": false,
+      "product": {
+        "name": "Diskmedel",
+        "brand": "Yes",
+        "categories": [{ "name": "Hushåll" }]
+      },
+      "validFrom": 1764460800,
+      "validTo": 4102444800
+    }
+  ]
+}

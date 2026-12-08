@@ -250,11 +250,11 @@ class MealieOptionsFlow(OptionsFlowWithReload):
             postal_code = "".join(user_input.get(CONF_POSTAL_CODE, "").split())
             if not postal_code:
                 return self.async_create_entry(data={})
-            
+
             errors = await self._async_validate_postal_code(postal_code)
             if not errors:
                 return self.async_create_entry(data={CONF_POSTAL_CODE: postal_code})
-    
+
         return self.async_show_form(
             step_id="init",
             data_schema=self.add_suggested_values_to_schema(
@@ -268,7 +268,7 @@ class MealieOptionsFlow(OptionsFlowWithReload):
         if not POSTAL_CODE_PATTERN.fullmatch(postal_code):
             return {CONF_POSTAL_CODE: "invalid_postal_code"}
         client = Matpriskollen(async_get_clientsession(self.hass))
-        
+
         try:
             stores = await client.get_stores_from_postal_code(postal_code)
         except MatpriskollenError:

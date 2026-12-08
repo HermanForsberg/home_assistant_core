@@ -1,0 +1,89 @@
+[
+  {
+    "input": "Kycklingfilé",
+    "confidence": {
+      "average": 0.92,
+      "comment": null,
+      "name": null,
+      "unit": null,
+      "quantity": null,
+      "food": 0.92
+    },
+    "ingredient": {
+      "quantity": 0,
+      "unit": null,
+      "food": {
+        "id": "a1b2c3d4-0000-4000-8000-000000000001",
+        "name": "kycklingfilé",
+        "pluralName": null,
+        "description": "",
+        "extras": {},
+        "labelId": null,
+        "aliases": [],
+        "label": null,
+        "createdAt": "2026-10-01T10:00:00",
+        "updatedAt": "2026-10-01T10:00:00"
+      },
+      "note": "",
+      "isFood": true,
+      "disableAmount": false,
+      "display": "kycklingfilé",
+      "title": null,
+      "originalText": "Kycklingfilé",
+      "referenceId": "b1b2c3d4-0000-4000-8000-000000000001"
+    }
+  },
+  {
+    "input": "Laxfilé",
+    "confidence": {
+      "average": 0.61,
+      "comment": null,
+      "name": null,
+      "unit": null,
+      "quantity": null,
+      "food": 0.61
+    },
+    "ingredient": {
+      "quantity": 0,
+      "unit": null,
+      "food": {
+        "name": "laxfilé",
+        "pluralName": null,
+        "description": "",
+        "extras": {},
+        "labelId": null,
+        "aliases": []
+      },
+      "note": "",
+      "isFood": true,
+      "disableAmount": false,
+      "display": "laxfilé",
+      "title": null,
+      "originalText": "Laxfilé",
+      "referenceId": "b1b2c3d4-0000-4000-8000-000000000002"
+    }
+  },
+  {
+    "input": "Diskmedel",
+    "confidence": {
+      "average": 0.0,
+      "comment": null,
+      "name": null,
+      "unit": null,
+      "quantity": null,
+      "food": null
+    },
+    "ingredient": {
+      "quantity": 0,
+      "unit": null,
+      "food": null,
+      "note": "Diskmedel",
+      "isFood": false,
+      "disableAmount": true,
+      "display": "Diskmedel",
+      "title": null,
+      "originalText": "Diskmedel",
+      "referenceId": "b1b2c3d4-0000-4000-8000-000000000003"
+    }
+  }
+]

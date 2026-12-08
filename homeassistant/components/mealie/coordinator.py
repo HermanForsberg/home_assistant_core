@@ -5,13 +5,15 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import override
 
-from aiomatpriskollen import Matpriskollen, MatpriskollenError, Offer, Store
+from aiomatpriskollen import Matpriskollen, MatpriskollenError
 from aiomealie import (
     MealieAuthenticationError,
     MealieClient,
     MealieConnectionError,
+    MealieError,
     Mealplan,
     MealplanEntryType,
+    Recipe,
     ShoppingItem,
     ShoppingList,
     Statistics,
@@ -25,6 +27,13 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, LOGGER
+from .parser import async_parse_ingredients
+from .promotions import (
+    RecipeRecommendation,
+    StorePromotions,
+    recommend_recipes,
+    texts_to_parse,
+)
 
 WEEK = timedelta(days=7)
 PROMOTIONS_UPDATE_INTERVAL = timedelta(days=1)
@@ -157,15 +166,15 @@ class MealieStatisticsCoordinator(MealieDataUpdateCoordinator[Statistics]):
 
 
 @dataclass
-class StorePromotions:
-    """Promotions offered by a single store."""
+class PromotionsData:
+    """Grocery promotions and the recipes recommended from them."""
 
-    store: Store
-    offers: list[Offer]
+    stores: list[StorePromotions]
+    recommendations: list[RecipeRecommendation]
 
 
-class MealiePromotionsCoordinator(DataUpdateCoordinator[list[StorePromotions] | None]):
-    """Class to manage fetching grocery promotions near the configured location."""
+class MealiePromotionsCoordinator(DataUpdateCoordinator[PromotionsData | None]):
+    """Class to manage recommending recipes from nearby grocery promotions."""
 
     config_entry: MealieConfigEntry
 
@@ -174,6 +183,7 @@ class MealiePromotionsCoordinator(DataUpdateCoordinator[list[StorePromotions] | 
         hass: HomeAssistant,
         config_entry: MealieConfigEntry,
         client: Matpriskollen,
+        mealie_client: MealieClient,
         postal_code: str,
     ) -> None:
         """Initialize the promotions coordinator."""
@@ -185,10 +195,39 @@ class MealiePromotionsCoordinator(DataUpdateCoordinator[list[StorePromotions] | 
             update_interval=PROMOTIONS_UPDATE_INTERVAL,
         )
         self.client = client
+        self.mealie_client = mealie_client
         self.postal_code = postal_code
 
     @override
-    async def _async_update_data(self) -> list[StorePromotions]:
+    async def _async_update_data(self) -> PromotionsData:
+        """Fetch nearby promotions and recommend recipes that use them."""
+        stores = await self._async_fetch_promotions()
+        try:
+            recipes = await self._async_fetch_recipes()
+            parsed_foods = await async_parse_ingredients(
+                self.mealie_client, texts_to_parse(recipes, stores)
+            )
+        except MealieAuthenticationError as error:
+            raise ConfigEntryAuthFailed(
+                translation_domain=DOMAIN,
+                translation_key="auth_failed",
+            ) from error
+        except MealieError as error:
+            raise UpdateFailed(
+                translation_domain=DOMAIN,
+                translation_key="update_failed_recommendations",
+            ) from error
+        return PromotionsData(
+            stores,
+            recommend_recipes(
+                recipes,
+                stores,
+                {parsed.input: parsed for parsed in parsed_foods},
+                dt_util.utcnow(),
+            ),
+        )
+
+    async def _async_fetch_promotions(self) -> list[StorePromotions]:
         """Fetch the promotions of the stores near the configured location."""
         try:
             stores = await self.client.get_stores_from_postal_code(self.postal_code)
@@ -203,3 +242,10 @@ class MealiePromotionsCoordinator(DataUpdateCoordinator[list[StorePromotions] | 
                 translation_domain=DOMAIN,
                 translation_key="update_failed_promotions",
             ) from error
+
+    async def _async_fetch_recipes(self) -> list[Recipe]:
+        """Fetch all recipes with their ingredients."""
+        summaries = (await self.mealie_client.get_recipes(per_page=-1)).items
+        return [
+            await self.mealie_client.get_recipe(recipe.slug) for recipe in summaries
+        ]

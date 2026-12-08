@@ -159,6 +159,9 @@
     "update_failed_promotions": {
       "message": "Could not fetch grocery promotions."
     },
+    "update_failed_recommendations": {
+      "message": "Could not fetch the recipes to match with grocery promotions."
+    },
     "update_failed_shopping_list": {
       "message": "Could not fetch shopping list data."
     },

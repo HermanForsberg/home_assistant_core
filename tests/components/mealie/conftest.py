@@ -3,6 +3,7 @@
 from collections.abc import Generator
 from unittest.mock import AsyncMock, patch
 
+from aiomatpriskollen import Offer, Store
 from aiomealie import (
     About,
     Mealplan,
@@ -15,6 +16,7 @@ from aiomealie import (
     UserInfo,
 )
 from mashumaro.codecs.orjson import ORJSONDecoder
+import orjson
 import pytest
 
 from homeassistant.components.mealie.const import DOMAIN
@@ -81,6 +83,25 @@ def mock_mealie_client() -> Generator[AsyncMock]:
         client.set_mealplan.return_value = mealplan
         client.update_mealplan.return_value = mealplan
         client.delete_mealplan.return_value = mealplan
+        yield client
+
+
+@pytest.fixture
+def mock_matpriskollen() -> Generator[AsyncMock]:
+    """Mock a Matpriskollen client."""
+    with patch(
+        "homeassistant.components.mealie.Matpriskollen", autospec=True
+    ) as mock_client:
+        client = mock_client.return_value
+        client.get_stores_from_postal_code.return_value = ORJSONDecoder(
+            list[Store]
+        ).decode(load_fixture("matpriskollen_stores.json", DOMAIN))
+        client.get_deals_from_store.return_value = [
+            Offer.from_dict(offer)
+            for offer in orjson.loads(
+                load_fixture("matpriskollen_offers.json", DOMAIN)
+            )["offers"]
+        ]
         yield client
 
 

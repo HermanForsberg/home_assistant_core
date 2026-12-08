@@ -22,6 +22,7 @@ from homeassistant.components.mealie.coordinator import (
 from homeassistant.config_entries import SOURCE_REAUTH
 from homeassistant.const import CONF_API_TOKEN, CONF_HOST, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.update_coordinator import UpdateFailed
 from homeassistant.util import dt as dt_util
 
@@ -151,6 +152,24 @@ async def test_promotions_outage_keeps_previous_data(
     coordinator = await _setup_promotions(hass, promotions_config_entry)
     previous_data = coordinator.data
 
+    registry = er.async_get(hass)
+    entity_ids = [
+        entry.entity_id
+        for entry in er.async_entries_for_config_entry(
+            registry, promotions_config_entry.entry_id
+        )
+        if not entry.disabled
+    ]
+    previous_states = {
+        entity_id: hass.states.get(entity_id) for entity_id in entity_ids
+    }
+
+    assert previous_states
+    assert all(
+        state is not None and state.state != STATE_UNAVAILABLE
+        for state in previous_states.values()
+    )
+
     mock_matpriskollen.get_stores_from_postal_code.side_effect = (
         MatpriskollenConnectionError
     )
@@ -160,6 +179,9 @@ async def test_promotions_outage_keeps_previous_data(
     assert not coordinator.last_update_success
     assert coordinator.data is previous_data
     assert hass.states.get(RECIPES_SENSOR).state != STATE_UNAVAILABLE
+    assert {
+        entity_id: hass.states.get(entity_id) for entity_id in entity_ids
+    } == previous_states
 
     mock_matpriskollen.get_stores_from_postal_code.side_effect = None
     async_fire_time_changed(hass, dt_util.utcnow() + 2 * PROMOTIONS_UPDATE_INTERVAL)

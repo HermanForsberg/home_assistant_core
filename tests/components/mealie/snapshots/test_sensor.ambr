@@ -107,6 +107,202 @@
     'state': '765',
   })
 # ---
+# name: test_entities[sensor.mealie_recommended_recipe_1-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.mealie_recommended_recipe_1',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Recommended recipe 1',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Recommended recipe 1',
+    'platform': 'mealie',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'recommended_recipe',
+    'unique_id': 'bf1c62fe-4941-4332-9886-e54e88dbdba0_recommended_recipe_1',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[sensor.mealie_recommended_recipe_1-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Mealie Recommended recipe 1',
+      'offers': list([
+        dict({
+          'description': 'Marabou, 200 g',
+          'ingredient': 'dark chocolate',
+          'price': '25,00/frp',
+          'product': 'Choklad mörk',
+          'regular_price': '32,95/frp',
+          'requires_membership_card': False,
+          'store': 'ICA Nära Testgatan',
+          'valid_to': datetime.datetime(2100, 1, 1, 0, 0, tzinfo=datetime.timezone.utc),
+        }),
+        dict({
+          'description': 'Marabou, 200 g',
+          'ingredient': 'dark chocolate',
+          'price': '25,00/frp',
+          'product': 'Choklad mörk',
+          'regular_price': '32,95/frp',
+          'requires_membership_card': False,
+          'store': 'Willys Testplan',
+          'valid_to': datetime.datetime(2100, 1, 1, 0, 0, tzinfo=datetime.timezone.utc),
+        }),
+        dict({
+          'description': 'Svenskt Smör från Arla, 500 g',
+          'ingredient': 'butter',
+          'price': '2 för 89,00',
+          'product': 'Smör, normalsaltat',
+          'regular_price': None,
+          'requires_membership_card': True,
+          'store': 'ICA Nära Testgatan',
+          'valid_to': datetime.datetime(2100, 1, 1, 0, 0, tzinfo=datetime.timezone.utc),
+        }),
+        dict({
+          'description': 'Svenskt Smör från Arla, 500 g',
+          'ingredient': 'butter',
+          'price': '2 för 89,00',
+          'product': 'Smör, normalsaltat',
+          'regular_price': None,
+          'requires_membership_card': True,
+          'store': 'Willys Testplan',
+          'valid_to': datetime.datetime(2100, 1, 1, 0, 0, tzinfo=datetime.timezone.utc),
+        }),
+      ]),
+      'promoted_ingredients': list([
+        'dark chocolate',
+        'butter',
+      ]),
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.mealie_recommended_recipe_1',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'Original Sacher-Torte (2)',
+  })
+# ---
+# name: test_entities[sensor.mealie_recommended_recipe_2-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.mealie_recommended_recipe_2',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Recommended recipe 2',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Recommended recipe 2',
+    'platform': 'mealie',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'recommended_recipe',
+    'unique_id': 'bf1c62fe-4941-4332-9886-e54e88dbdba0_recommended_recipe_2',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[sensor.mealie_recommended_recipe_2-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Mealie Recommended recipe 2',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.mealie_recommended_recipe_2',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
+# name: test_entities[sensor.mealie_recommended_recipe_3-entry]
+  EntityRegistryEntrySnapshot({
+    'aliases': list([
+      None,
+    ]),
+    'area_id': None,
+    'capabilities': None,
+    'config_entry_id': <ANY>,
+    'config_subentry_id': <ANY>,
+    'device_class': None,
+    'device_id': <ANY>,
+    'disabled_by': None,
+    'domain': 'sensor',
+    'entity_category': None,
+    'entity_id': 'sensor.mealie_recommended_recipe_3',
+    'has_entity_name': True,
+    'hidden_by': None,
+    'icon': None,
+    'id': <ANY>,
+    'labels': set({
+    }),
+    'name': None,
+    'object_id_base': 'Recommended recipe 3',
+    'options': dict({
+    }),
+    'original_device_class': None,
+    'original_icon': None,
+    'original_name': 'Recommended recipe 3',
+    'platform': 'mealie',
+    'previous_unique_id': None,
+    'suggested_object_id': None,
+    'supported_features': 0,
+    'translation_key': 'recommended_recipe',
+    'unique_id': 'bf1c62fe-4941-4332-9886-e54e88dbdba0_recommended_recipe_3',
+    'unit_of_measurement': None,
+  })
+# ---
+# name: test_entities[sensor.mealie_recommended_recipe_3-state]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: 'Mealie Recommended recipe 3',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.mealie_recommended_recipe_3',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unknown',
+  })
+# ---
 # name: test_entities[sensor.mealie_tags-entry]
   EntityRegistryEntrySnapshot({
     'aliases': list([

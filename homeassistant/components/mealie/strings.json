@@ -99,6 +99,17 @@
         "name": "Recipes",
         "unit_of_measurement": "recipes"
       },
+      "recommended_recipe": {
+        "name": "Recommended recipe {rank}",
+        "state_attributes": {
+          "offers": {
+            "name": "Offers"
+          },
+          "promoted_ingredients": {
+            "name": "Promoted ingredients"
+          }
+        }
+      },
       "tags": {
         "name": "Tags",
         "unit_of_measurement": "tags"

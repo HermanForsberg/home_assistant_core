@@ -1,18 +1,23 @@
 """Base class for Mealie entities."""
 
+from typing import Any
+
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
-from .coordinator import MealieDataUpdateCoordinator
+from .coordinator import MealieDataUpdateCoordinator, MealiePromotionsCoordinator
 
 
-class MealieEntity(CoordinatorEntity[MealieDataUpdateCoordinator]):
+class MealieEntity[
+    _CoordinatorT: MealieDataUpdateCoordinator[Any]
+    | MealiePromotionsCoordinator = MealieDataUpdateCoordinator[Any]
+](CoordinatorEntity[_CoordinatorT]):
     """Defines a base Mealie entity."""
 
     _attr_has_entity_name = True
 
-    def __init__(self, coordinator: MealieDataUpdateCoordinator, key: str) -> None:
+    def __init__(self, coordinator: _CoordinatorT, key: str) -> None:
         """Initialize Mealie entity."""
         super().__init__(coordinator)
         unique_id = coordinator.config_entry.unique_id

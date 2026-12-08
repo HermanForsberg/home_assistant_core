@@ -18,9 +18,7 @@
     "-e",
     "GIT_EDITOR=code --wait",
     "--security-opt",
-    "label=disable",
-    "--network",
-    "mealie_default"
+    "label=disable"
   ],
   "customizations": {
     "vscode": {

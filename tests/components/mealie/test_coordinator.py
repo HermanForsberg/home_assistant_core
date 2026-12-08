@@ -7,22 +7,16 @@ from unittest.mock import AsyncMock
 
 from aiohttp import ClientError
 from aiomatpriskollen import MatpriskollenConnectionError
-from aiomealie import (
-    MealieAuthenticationError,
-    MealieConnectionError,
-    MealieError,
-    RecipesResponse,
-)
-import orjson
+from aiomealie import MealieAuthenticationError, MealieConnectionError, MealieError
 import pytest
 
-from homeassistant.components.mealie.const import CONF_POSTAL_CODE, DOMAIN
+from homeassistant.components.mealie.const import DOMAIN
 from homeassistant.components.mealie.coordinator import (
     PROMOTIONS_UPDATE_INTERVAL,
     MealiePromotionsCoordinator,
 )
 from homeassistant.config_entries import SOURCE_REAUTH, ConfigEntryState
-from homeassistant.const import CONF_API_TOKEN, CONF_HOST, STATE_UNAVAILABLE
+from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.update_coordinator import UpdateFailed
@@ -45,53 +39,6 @@ OFFERS_WITH_RENAMED_KEYS = (
     .replace('"product"', '"item"')
     .replace('"price"', '"discountPrice"')
 )
-
-CHOCOLATE = {"id": "chocolate-id", "name": "dark chocolate"}
-BUTTER = {"id": "butter-id", "name": "butter"}
-# Foods Mealie's parser finds in the fixture offers and Sacher-Torte ingredients
-PARSED_FOODS = {
-    "Choklad mörk": CHOCOLATE,
-    "130g dark couverture chocolate (min. 55% cocoa content)": CHOCOLATE,
-    "150g dark couverture chocolate (min. 55% cocoa content)": CHOCOLATE,
-    "Smör, normalsaltat": BUTTER,
-    "150g softened butter": BUTTER,
-}
-
-
-def _parse_ingredients(uri: str, data: dict[str, Any]) -> str:
-    """Answer like Mealie's ingredient parser endpoint."""
-    return orjson.dumps(
-        [
-            {
-                "ingredient": {"food": PARSED_FOODS.get(text)},
-                "confidence": {"food": 0.9},
-            }
-            for text in data["ingredients"]
-        ]
-    ).decode()
-
-
-@pytest.fixture
-def promotions_config_entry() -> MockConfigEntry:
-    """Mock a config entry with grocery promotions turned on."""
-    return MockConfigEntry(
-        domain=DOMAIN,
-        title="Mealie",
-        data={CONF_HOST: "demo.mealie.io", CONF_API_TOKEN: "token"},
-        options={CONF_POSTAL_CODE: "11122"},
-        entry_id="01J0BC4QM2YBRP6H5G933CETT7",
-        unique_id="bf1c62fe-4941-4332-9886-e54e88dbdba0",
-    )
-
-
-@pytest.fixture
-def mock_promotions_client(mock_mealie_client: AsyncMock) -> AsyncMock:
-    """Mock a Mealie client with one recipe and the ingredient parser."""
-    mock_mealie_client.get_recipes.return_value = RecipesResponse(
-        items=mock_mealie_client.get_recipes.return_value.items[:1]
-    )
-    mock_mealie_client._post.side_effect = _parse_ingredients
-    return mock_mealie_client
 
 
 async def _setup_promotions(
@@ -144,6 +91,26 @@ async def test_promotions_recommend_recipes(
             ],
         )
     ]
+
+
+@pytest.mark.usefixtures("mock_promotions_client")
+async def test_promotions_no_discounted_ingredients(
+    hass: HomeAssistant,
+    mock_matpriskollen: AsyncMock,
+    promotions_config_entry: MockConfigEntry,
+) -> None:
+    """Test no recipes are recommended when no ingredients are discounted."""
+    mock_matpriskollen.get_deals_from_store.return_value = [
+        offer
+        for offer in mock_matpriskollen.get_deals_from_store.return_value
+        if offer.product_name == "Diskmedel"
+    ]
+
+    coordinator = await _setup_promotions(hass, promotions_config_entry)
+
+    assert coordinator.last_update_success
+    assert coordinator.data is not None
+    assert coordinator.data.recommendations == []
 
 
 @pytest.mark.usefixtures("mock_matpriskollen", "mock_mealie_client")
@@ -292,7 +259,7 @@ async def test_promotions_failure_is_isolated(
             entity_registry, promotions_config_entry.entry_id
         )
     ]
-    assert len(entity_ids) == 15
+    assert len(entity_ids) == 18
     states_before = {
         entity_id: hass.states.get(entity_id).state for entity_id in entity_ids
     }
